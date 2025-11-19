@@ -3489,24 +3489,34 @@ class SfPdfViewerState extends State<SfPdfViewer> with WidgetsBindingObserver {
             _singlePageViewKey.currentContext != null) ||
         (_pdfScrollableStateKey.currentContext != null &&
             widget.pageLayoutMode == PdfPageLayoutMode.continuous)) {
-      RenderBox viewportRenderBox;
+      RenderBox? viewportRenderBox;
       if (widget.pageLayoutMode == PdfPageLayoutMode.single) {
-        viewportRenderBox =
-            _singlePageViewKey.currentContext!.findRenderObject()! as RenderBox;
+        final renderObject = _singlePageViewKey.currentContext?.findRenderObject();
+        viewportRenderBox = renderObject is RenderBox ? renderObject : null;
       } else {
-        viewportRenderBox =
-            _pdfScrollableStateKey.currentContext!.findRenderObject()!
-                as RenderBox;
+        final renderObject = _pdfScrollableStateKey.currentContext?.findRenderObject();
+        viewportRenderBox = renderObject is RenderBox ? renderObject : null;
       }
-      final Offset position = viewportRenderBox.localToGlobal(Offset.zero);
-      if (viewportRenderBox.hasSize) {
-        final Size containerSize = viewportRenderBox.size;
-        viewportGlobalRect = Rect.fromLTWH(
-          position.dx,
-          position.dy,
-          containerSize.width,
-          containerSize.height,
-        );
+      
+      // Check if render box is attached, has size, and has a parent before calling localToGlobal
+      // This prevents null check operator errors when called during layout phase
+      if (viewportRenderBox != null &&
+          viewportRenderBox.attached &&
+          viewportRenderBox.hasSize) {
+        try {
+          final Offset position = viewportRenderBox.localToGlobal(Offset.zero);
+          final Size containerSize = viewportRenderBox.size;
+          viewportGlobalRect = Rect.fromLTWH(
+            position.dx,
+            position.dy,
+            containerSize.width,
+            containerSize.height,
+          );
+        } catch (e) {
+          // If localToGlobal fails (e.g., during layout when render tree is not fully built),
+          // return null to avoid crashing. This can happen when called from LayoutBuilder callback.
+          return null;
+        }
       }
     }
     return viewportGlobalRect;
