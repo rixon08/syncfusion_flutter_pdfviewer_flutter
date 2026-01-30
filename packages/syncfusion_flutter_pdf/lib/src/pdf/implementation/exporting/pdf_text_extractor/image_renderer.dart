@@ -695,7 +695,7 @@ class ImageRenderer {
       element.defaultGlyphWidth = structure.defaultGlyphWidth;
       element.text = text;
       element.unicodeCharMapTable = structure.unicodeCharMapTable;
-      final Map<int, int> glyphWidths = structure.fontGlyphWidths!;
+      final Map<int, int> glyphWidths = structure.fontGlyphWidths ?? {};
       element.characterMapTable = structure.characterMapTable;
       element.reverseMapTable = structure.reverseMapTable;
       element.structure = structure;
